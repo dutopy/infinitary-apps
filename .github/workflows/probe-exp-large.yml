@@ -1,0 +1,98 @@
+name: probe-exp-large
+on:
+  push:
+    branches: ['tmp/mac-allocation-probe-exp']
+permissions:
+  contents: read
+jobs:
+  target:
+    name: Target on macos-15-large
+    runs-on: macos-15-large
+    timeout-minutes: 5
+    steps:
+      - run: echo placed
+  called:
+    name: Called
+    uses: ./.github/workflows/probe-exp-call.yml
+    with:
+      label: macos-15-large
+  target-always:
+    name: After target if always
+    needs: target
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - env:
+          RESULT: ${{ needs.target.result }}
+        run: echo "needs.target.result=$RESULT"
+  target-not-cancelled:
+    name: After target if not-cancelled
+    needs: target
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - env:
+          RESULT: ${{ needs.target.result }}
+        run: echo "needs.target.result=$RESULT"
+  target-cancelled:
+    name: After target if cancelled
+    needs: target
+    if: ${{ cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - env:
+          RESULT: ${{ needs.target.result }}
+        run: echo "needs.target.result=$RESULT"
+  target-failure:
+    name: After target if failure
+    needs: target
+    if: ${{ failure() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - env:
+          RESULT: ${{ needs.target.result }}
+        run: echo "needs.target.result=$RESULT"
+  called-always:
+    name: After called if always
+    needs: called
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - env:
+          RESULT: ${{ needs.called.result }}
+        run: echo "needs.called.result=$RESULT"
+  called-not-cancelled:
+    name: After called if not-cancelled
+    needs: called
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - env:
+          RESULT: ${{ needs.called.result }}
+        run: echo "needs.called.result=$RESULT"
+  called-cancelled:
+    name: After called if cancelled
+    needs: called
+    if: ${{ cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - env:
+          RESULT: ${{ needs.called.result }}
+        run: echo "needs.called.result=$RESULT"
+  called-failure:
+    name: After called if failure
+    needs: called
+    if: ${{ failure() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - env:
+          RESULT: ${{ needs.called.result }}
+        run: echo "needs.called.result=$RESULT"

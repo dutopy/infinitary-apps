@@ -1,0 +1,43 @@
+name: probe-exp-same-name
+on:
+  push:
+    branches: ['tmp/mac-allocation-probe-exp']
+permissions:
+  contents: read
+jobs:
+  first:
+    name: Same-name check
+    runs-on: ubuntu-24.04
+    steps:
+      - run: exit 1
+  second:
+    name: Same-name check
+    needs: first
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo passed
+  first-b:
+    name: Skipped twin
+    runs-on: ubuntu-24.04
+    steps:
+      - run: exit 1
+  second-b:
+    name: Skipped twin
+    needs: first-b
+    if: ${{ always() && needs.first-b.result == 'cancelled' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo passed
+  first-c:
+    name: ${{ format('Expression {0}', 'twin') }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: exit 1
+  second-c:
+    name: ${{ format('Expression {0}', 'twin') }}
+    needs: first-c
+    if: ${{ always() && needs.first-c.result == 'cancelled' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo passed

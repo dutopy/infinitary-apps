@@ -1,0 +1,83 @@
+name: probe-exp-concurrency
+on:
+  push:
+    branches: ['tmp/mac-allocation-probe-exp']
+permissions:
+  contents: read
+jobs:
+  holder:
+    name: Holder
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: probe-exp-${{ github.run_id }}
+      cancel-in-progress: false
+    steps:
+      - run: sleep 120
+  start:
+    name: Start
+    runs-on: ubuntu-24.04
+    steps:
+      - run: sleep 20
+  waiter:
+    name: Waiter
+    needs: start
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: probe-exp-${{ github.run_id }}
+      cancel-in-progress: false
+    steps:
+      - run: echo ran
+  gate:
+    name: Gate
+    runs-on: ubuntu-24.04
+    steps:
+      - run: sleep 60
+  newer:
+    name: Newer
+    needs: gate
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: probe-exp-${{ github.run_id }}
+      cancel-in-progress: false
+    steps:
+      - run: echo ran
+  waiter-always:
+    name: After waiter if always
+    needs: waiter
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - env:
+          RESULT: ${{ needs.waiter.result }}
+        run: echo "needs.waiter.result=$RESULT"
+  waiter-not-cancelled:
+    name: After waiter if not-cancelled
+    needs: waiter
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - env:
+          RESULT: ${{ needs.waiter.result }}
+        run: echo "needs.waiter.result=$RESULT"
+  waiter-cancelled:
+    name: After waiter if cancelled
+    needs: waiter
+    if: ${{ cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - env:
+          RESULT: ${{ needs.waiter.result }}
+        run: echo "needs.waiter.result=$RESULT"
+  waiter-failure:
+    name: After waiter if failure
+    needs: waiter
+    if: ${{ failure() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - env:
+          RESULT: ${{ needs.waiter.result }}
+        run: echo "needs.waiter.result=$RESULT"

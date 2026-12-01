@@ -1,0 +1,16 @@
+name: probe-exp-call
+on:
+  workflow_call:
+    inputs:
+      label:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  inner:
+    name: Inner on ${{ inputs.label }}
+    runs-on: ${{ inputs.label }}
+    timeout-minutes: 5
+    steps:
+      - run: echo placed
