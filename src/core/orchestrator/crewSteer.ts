@@ -189,6 +189,8 @@ export class CrewSteer {
       attachments?: AttachmentRef[];
       /** The captain's messages a first mate steer names, which its record accepts on the task. */
       asks?: readonly string[];
+      /** How many of those messages' pictures were left out because their saved copy could not be read. */
+      gone?: number;
       /** First mate tool messages expect answers; host/captain steers do not. */
       response?: AskedResponsePolicy;
       /**
@@ -230,7 +232,9 @@ export class CrewSteer {
       cardId: source.cardId ?? null,
       ...(source.panel ? { panel: source.panel } : {}),
       ...(source.captainWords ? { captainWords: true } : {}),
-      ...(source.asks?.length ? { named: { asks: source.asks } } : {}),
+      ...(source.asks?.length
+        ? { named: { asks: source.asks, ...(source.gone ? { gone: source.gone } : {}) } }
+        : {}),
     };
     return this.steerInternal(
       taskId,
@@ -270,6 +274,12 @@ export class CrewSteer {
         throw new Error("An answered request cannot be cancelled. Nothing was sent.");
       if (request?.targetTask !== taskId)
         throw new Error(`Response request ${id} does not belong to this task. Nothing was sent.`);
+    }
+    // Checked before the lane changes, so a refused steer leaves waiting messages as they were.
+    // Pictures a task not yet placed leaves to its brief are not checked here (`steerInternal`).
+    if (!(source.asks?.length && this.unplaced(taskId))) {
+      const pictures = this.pictureSetRefusal(taskId, source.attachments?.length ?? 0);
+      if (pictures) throw new Error(pictures);
     }
     if (!source.response) return { ...source, response: undefined };
     const { card, ...response } = source.response;
@@ -488,8 +498,11 @@ export class CrewSteer {
     // Behind a hand-over still crossing, every steer is recorded now and read after it.
     const holds = held || this.handingOver(taskId);
     const { riding, more } = ridingAndMore(attachments ?? []);
+    // Pictures whose saved copy could not be read go unsent, said on the row as not arrived.
+    const gone = given.named?.gone ?? 0;
     if (more.length === 0) {
-      const split = riding.length ? { riding } : undefined;
+      const split =
+        riding.length || gone ? { riding, ...(gone ? { pending: gone } : {}) } : undefined;
       return this.steerRecorded(
         taskId,
         body,
@@ -514,7 +527,7 @@ export class CrewSteer {
         response,
         behind,
         holds,
-        { riding, briefed: more.length },
+        { riding, briefed: more.length, ...(gone ? { pending: gone } : {}) },
         attachments,
       );
     const refused = this.pictureSetRefusal(taskId, attachments?.length ?? 0);
@@ -531,7 +544,7 @@ export class CrewSteer {
       response,
       behind,
       true,
-      { riding, pending: more.length },
+      { riding, pending: more.length + gone },
       attachments,
       (id, durable) => {
         row = { id, body: durable };
@@ -546,8 +559,8 @@ export class CrewSteer {
     const copied = handOverMore(this.pictureHost(taskId), more)
       .catch(() => ({ handed: [], missing: more.length }))
       .then(({ handed, missing }) => {
-        this.core.options.inbox.revise(kept.id, withHandedNamed(kept.body, handed, missing));
-        if (missing) this.tellPicturesMissing(taskId, missing);
+        this.core.options.inbox.revise(kept.id, withHandedNamed(kept.body, handed, missing + gone));
+        if (missing + gone) this.tellPicturesMissing(taskId, missing + gone);
       });
     const crossing = Promise.all([before, copied.catch(() => undefined)]).then(() => undefined);
     this.handing.set(taskId, crossing);
@@ -601,7 +614,7 @@ export class CrewSteer {
     const reviewBuilder = this.core.reviewBuilderOf(this.core.options.tasks.get(taskId));
     const hasImages = Boolean(images?.length);
     const withPictures = (guidance: WakeBody): WakeBody =>
-      split?.riding.length
+      split && (split.riding.length || split.pending || split.briefed)
         ? withAttachmentsKept(guidance, split.riding, split.pending, split.briefed)
         : hasImages
           ? withAttachmentsDropped(guidance)
