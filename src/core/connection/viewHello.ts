@@ -11,6 +11,7 @@ import {
   COMPUTER_UPDATING,
   CREW_GROUPING,
   DEVICE_ADDS_BY_ADDRESS,
+  MCP_COMMAND_EDIT,
   OWN_COLOR_THEMES,
   SETTINGS_CURRENT,
   SYSTEM_PACKAGE_HELLO,
@@ -106,5 +107,6 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, COMPUTER_RESTARTING) ? [] : ["restarting"]),
     // A computer on its system package, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, SYSTEM_PACKAGE_HELLO) ? [] : ["systemPackage"]),
+    ...(listsChange(hello.changes, MCP_COMMAND_EDIT) ? [] : ["canEditRuns"]),
   ];
 }
