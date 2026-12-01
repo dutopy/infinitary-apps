@@ -131,6 +131,15 @@
                   "type": "boolean",
                   "const": true
                 },
+                "packageKind": {
+                  "type": "string",
+                  "enum": [
+                    "deb",
+                    "rpm",
+                    "arch",
+                    "nix"
+                  ]
+                },
                 "build": {
                   "type": "object",
                   "properties": {
@@ -9032,6 +9041,19 @@
                 }
               ]
             },
+            "packageOrder": {
+              "type": "boolean",
+              "const": true
+            },
+            "packageLine": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "packageLineUbuntu": {
+              "type": "boolean",
+              "const": true
+            },
             "addressChanged": {
               "type": "boolean"
             },
@@ -9556,6 +9578,19 @@
                   }
                 ]
               },
+              "packageOrder": {
+                "type": "boolean",
+                "const": true
+              },
+              "packageLine": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "packageLineUbuntu": {
+                "type": "boolean",
+                "const": true
+              },
               "addressChanged": {
                 "type": "boolean"
               },
@@ -9766,6 +9801,10 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "connection": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -9871,6 +9910,10 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "connection": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -10285,6 +10328,10 @@
               "packageFallback": {
                 "type": "boolean",
                 "const": true
+              },
+              "connection": {
+                "type": "boolean",
+                "const": true
               }
             },
             "additionalProperties": false
@@ -10550,6 +10597,19 @@
                   }
                 ]
               },
+              "packageOrder": {
+                "type": "boolean",
+                "const": true
+              },
+              "packageLine": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "packageLineUbuntu": {
+                "type": "boolean",
+                "const": true
+              },
               "addressChanged": {
                 "type": "boolean"
               },
@@ -10701,6 +10761,15 @@
                   "type": "string",
                   "maxLength": 1024
                 }
+              },
+              "line": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "lineUbuntu": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -10763,6 +10832,10 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "connection": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -11793,6 +11866,19 @@
               }
             ]
           },
+          "packageOrder": {
+            "type": "boolean",
+            "const": true
+          },
+          "packageLine": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "packageLineUbuntu": {
+            "type": "boolean",
+            "const": true
+          },
           "addressChanged": {
             "type": "boolean"
           },
@@ -12281,6 +12367,19 @@
               }
             ]
           },
+          "packageOrder": {
+            "type": "boolean",
+            "const": true
+          },
+          "packageLine": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "packageLineUbuntu": {
+            "type": "boolean",
+            "const": true
+          },
           "addressChanged": {
             "type": "boolean"
           },
@@ -12727,6 +12826,19 @@
                 "const": "maybe"
               }
             ]
+          },
+          "packageOrder": {
+            "type": "boolean",
+            "const": true
+          },
+          "packageLine": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "packageLineUbuntu": {
+            "type": "boolean",
+            "const": true
           },
           "addressChanged": {
             "type": "boolean"
@@ -13526,6 +13638,19 @@
                     "const": "maybe"
                   }
                 ]
+              },
+              "packageOrder": {
+                "type": "boolean",
+                "const": true
+              },
+              "packageLine": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "packageLineUbuntu": {
+                "type": "boolean",
+                "const": true
               },
               "addressChanged": {
                 "type": "boolean"
@@ -19786,6 +19911,10 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "connection": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -124298,6 +124427,19 @@
                 }
               ]
             },
+            "packageOrder": {
+              "type": "boolean",
+              "const": true
+            },
+            "packageLine": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "packageLineUbuntu": {
+              "type": "boolean",
+              "const": true
+            },
             "addressChanged": {
               "type": "boolean"
             },
@@ -141501,6 +141643,113 @@
                 "detail": {
                   "type": "string",
                   "maxLength": 4000
+                }
+              },
+              "required": [
+                "failed"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "updating": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "updating"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "packageOrders": {
+    "change": "package-install-order",
+    "requests": {
+      "inf:package:install": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "password": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "size": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "password",
+                "size",
+                "sha256"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "restarts": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "restarts"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "wrong": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "wrong"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "refused": {
+                  "type": "string",
+                  "const": "cannot-install"
+                }
+              },
+              "required": [
+                "refused"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "failed": {
+                  "type": "string",
+                  "enum": [
+                    "fetch",
+                    "mismatch",
+                    "install"
+                  ]
                 }
               },
               "required": [
